@@ -1,0 +1,45 @@
+# kubectl apply -f monitoring/shopflow-alerts.yaml
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: shopflow-api-alerts
+  namespace: shopflow
+  labels:
+    release: monitoring
+spec:
+  groups:
+    - name: shopflow-api.slo
+      rules:
+        - alert: ShopflowHighErrorRate
+          expr: |
+            sum(rate(http_requests_total{namespace="shopflow", status=~"5.."}[5m]))
+              /
+            sum(rate(http_requests_total{namespace="shopflow"}[5m])) > 0.01
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: "More than 1% of requests fail (SLO 99.9% at risk)"
+            runbook: "docs/runbook.md#high-error-rate"
+
+        - alert: ShopflowHighLatencyP95
+          expr: |
+            histogram_quantile(0.95,
+              sum by (le) (rate(http_request_duration_seconds_bucket{namespace="shopflow", path="/orders"}[5m]))
+            ) > 0.5
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: "p95 latency of POST /orders above 500 ms"
+
+        - alert: ShopflowPodsNotReady
+          expr: |
+            kube_deployment_status_replicas_available{namespace="shopflow", deployment="shopflow-api"}
+              < 2
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Fewer than 2 API pods available"
+            runbook: "docs/runbook.md#pods-not-ready"

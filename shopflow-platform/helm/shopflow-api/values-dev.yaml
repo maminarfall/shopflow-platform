@@ -1,0 +1,6 @@
+replicaCount: 2
+env:
+  LOG_LEVEL: DEBUG
+autoscaling:
+  minReplicas: 2
+  maxReplicas: 3

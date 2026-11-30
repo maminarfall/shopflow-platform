@@ -1,0 +1,26 @@
+# Values for prometheus-community/kube-prometheus-stack (dev sizing)
+# Install: see scripts/install-platform-addons.sh
+
+grafana:
+  adminPassword: ""          # leave empty: the chart generates one in a Secret
+  persistence:
+    enabled: false           # dev only - dashboards are provisioned as code
+  defaultDashboardsTimezone: America/Chicago
+
+prometheus:
+  prometheusSpec:
+    retention: 3d
+    resources:
+      requests:
+        cpu: 200m
+        memory: 512Mi
+    # Pick up ServiceMonitors / rules from every namespace that carry release=monitoring
+    serviceMonitorSelectorNilUsesHelmValues: false
+    ruleSelectorNilUsesHelmValues: false
+
+alertmanager:
+  alertmanagerSpec:
+    resources:
+      requests:
+        cpu: 50m
+        memory: 64Mi

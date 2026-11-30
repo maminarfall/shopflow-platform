@@ -1,0 +1,16 @@
+replicaCount: 3
+env:
+  LOG_LEVEL: INFO
+resources:
+  requests:
+    cpu: 250m
+    memory: 256Mi
+  limits:
+    memory: 512Mi
+autoscaling:
+  minReplicas: 3
+  maxReplicas: 10
+podDisruptionBudget:
+  minAvailable: 2
+serviceMonitor:
+  enabled: true

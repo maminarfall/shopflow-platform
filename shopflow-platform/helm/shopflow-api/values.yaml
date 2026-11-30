@@ -1,0 +1,54 @@
+# Default values - overridden per environment (values-dev.yaml, values-prod.yaml)
+# and by the pipeline (--set image.repository / image.tag / env values).
+
+replicaCount: 2
+
+image:
+  repository: ""        # set by CI: <account>.dkr.ecr.<region>.amazonaws.com/shopflow-api
+  tag: ""               # set by CI: git commit SHA (never "latest")
+  pullPolicy: IfNotPresent
+
+serviceAccount:
+  create: true
+  name: shopflow-api
+  # IRSA: IAM role allowed to sns:Publish on the orders topic (output of messaging module)
+  roleArn: ""
+
+env:
+  AWS_REGION: us-east-1
+  SNS_TOPIC_ARN: ""     # output of messaging module
+  LOG_LEVEL: INFO
+
+service:
+  type: ClusterIP
+  port: 80
+  targetPort: 8080
+
+ingress:
+  enabled: true
+  className: alb
+  host: ""              # empty = any host (ALB DNS name)
+  annotations:
+    alb.ingress.kubernetes.io/scheme: internet-facing
+    alb.ingress.kubernetes.io/target-type: ip
+    alb.ingress.kubernetes.io/healthcheck-path: /readyz
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    memory: 256Mi
+
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 6
+  targetCPUUtilizationPercentage: 70
+
+podDisruptionBudget:
+  minAvailable: 1
+
+serviceMonitor:
+  enabled: false        # enable once kube-prometheus-stack is installed (sprint 5)
+  release: monitoring   # label selected by the Prometheus operator
