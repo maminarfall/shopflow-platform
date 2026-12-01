@@ -71,6 +71,7 @@ def test_create_order_publishes_to_sns(client, aws_env):
     [
         {"customer_id": "c", "items": []},
         {"customer_id": "c", "items": [{"sku": "A", "quantity": 0, "unit_price": 1}]},
+        {"customer_id": "c", "items": [{"sku": "A", "quantity": 101, "unit_price": 1}]},
         {"customer_id": "", "items": [{"sku": "A", "quantity": 1, "unit_price": 1}]},
     ],
 )
